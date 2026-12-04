@@ -1,0 +1,6 @@
+streamlit>=1.49
+streamlit-cookies-controller>=0.0.4
+pandas
+plotly
+google-api-python-client>=2.150
+google-auth>=2.35
