@@ -1,0 +1,219 @@
+<style>
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(180deg, #f8f3fc 0%, #ffffff 58%);
+        color: #342040;
+    }
+    [data-testid="stHeader"] { background: transparent; }
+    .main .block-container {
+        max-width: 1440px;
+        padding-top: 1.7rem;
+        padding-bottom: 3rem;
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) {
+        min-height: calc(100vh - 4rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) .brand-header {
+        max-width: 600px;
+        margin: 40px auto 1.4rem;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 20px;
+        text-align: center;
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) .brand-logo {
+        width: 64px;
+        height: 64px;
+        flex-basis: 64px;
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) .brand-copy {
+        flex: 0 1 auto;
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) .brand-badge {
+        display: none;
+    }
+    .st-key-login-panel {
+        width: min(460px, 100%);
+        align-self: center;
+    }
+    .st-key-login-panel h3 {
+        text-align: center;
+    }
+    .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 20px 26px;
+        margin-bottom: 1.3rem;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 24px;
+        color: #fff;
+        background: linear-gradient(112deg, #210832 0%, #451064 53%, #792ba0 100%);
+        box-shadow: 0 14px 34px rgba(65, 20, 87, 0.2);
+    }
+    .brand-logo {
+        width: 104px;
+        height: 104px;
+        flex: 0 0 104px;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+        border-radius: 50%;
+        box-shadow: 0 0 0 5px rgba(221, 88, 207, 0.25);
+    }
+    .brand-copy { flex: 1; }
+    .brand-eyebrow {
+        margin: 0 0 5px;
+        color: #f1c8ff;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+    }
+    .brand-title {
+        margin: 0;
+        color: #fff;
+        font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+        font-weight: 750;
+        letter-spacing: -0.035em;
+    }
+    .brand-description {
+        margin: 7px 0 0;
+        color: #eadcf2;
+        font-size: 1rem;
+    }
+    .brand-badge {
+        align-self: flex-start;
+        padding: 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+    }
+    h2, h3 { color: #49265f; letter-spacing: -0.02em; }
+    [data-testid="stSidebar"] > div:first-child {
+        background: linear-gradient(180deg, #2a0a3e 0%, #421263 100%);
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: #fbf5ff !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] input {
+        border-color: #80579b;
+        border-radius: 10px;
+    }
+    [data-testid="stSidebar"] [data-testid="stButton"] button {
+        border: 1px solid #c88be2 !important;
+        border-radius: 10px;
+        color: #fff !important;
+        background: #7027a5 !important;
+        font-weight: 700;
+    }
+    [data-testid="stSidebar"] [data-testid="stButton"] button:hover {
+        border-color: #e2c0f1 !important;
+        color: #fff !important;
+        background: #8b35b2 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stButton"] button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+    [data-testid="stMetric"] {
+        min-height: 112px;
+        padding: 18px 20px;
+        border: 1px solid #eadcf2;
+        border-left: 4px solid #d43c9a;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(66, 30, 83, 0.06);
+    }
+    [data-testid="stMetricLabel"] p { color: #735b80; font-weight: 600; }
+    [data-testid="stMetricValue"] { color: #49265f; font-weight: 750; }
+    [data-testid="stPlotlyChart"],
+    [data-testid="stDataFrame"] {
+        overflow: hidden;
+        border: 1px solid #eee5f3;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(66, 30, 83, 0.045);
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        color: #725b7d;
+        font-weight: 650;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        color: #7027a5;
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background: linear-gradient(90deg, #7027a5, #d43c9a);
+    }
+    [data-testid="stForm"] {
+        padding: 22px;
+        border: 1px solid #eadcf2;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.88);
+    }
+    [data-testid="stMainBlockContainer"]:has(.st-key-login-panel) [data-testid="stForm"] {
+        padding: 16px;
+    }
+    [data-testid="stFormSubmitButton"] button {
+        border: 0;
+        border-radius: 10px;
+        color: #fff;
+        background: linear-gradient(100deg, #7027a5, #bd3baf);
+        font-weight: 700;
+    }
+    [data-testid="stFormSubmitButton"] button:hover {
+        border: 0;
+        color: #fff;
+        background: linear-gradient(100deg, #5d1d8d, #a92c9b);
+    }
+    .account-profile-card {
+        margin: 0 0 1rem;
+        padding: 24px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 18px;
+        color: #fff;
+        background: linear-gradient(135deg, #2a0a3e 0%, #7027a5 72%, #a23ac7 100%);
+        text-align: center;
+        box-shadow: 0 10px 24px rgba(49, 12, 72, 0.2);
+    }
+    .account-profile-greeting {
+        margin: 0 0 8px;
+        color: #f0d9ff;
+        font-size: 1rem;
+        font-weight: 650;
+    }
+    .account-profile-name {
+        margin: 0 0 14px;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+    .account-profile-role {
+        display: inline-block;
+        padding: 6px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        font-size: 0.84rem;
+        font-weight: 650;
+    }
+    @media (max-width: 700px) {
+        .brand-header { gap: 15px; padding: 16px; }
+        .brand-logo { width: 76px; height: 76px; flex-basis: 76px; }
+        .brand-badge { display: none; }
+        .brand-description { font-size: 0.88rem; }
+    }
+    </style>
