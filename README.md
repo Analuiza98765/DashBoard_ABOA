@@ -1,6 +1,48 @@
 # Painel operacional ABOA
 
-Dashboard Streamlit para acompanhar e registrar doações diretamente em uma planilha do Google Sheets. O Excel não é usado pelo código.
+O Painel Operacional ABOA é uma aplicação web criada para apoiar o dia a dia da ONG ABOA. Seu objetivo é centralizar o acompanhamento das doações e facilitar o controle das operações, oferecendo uma visão organizada dos registros para apoiar a rotina e a tomada de decisões.
+
+O painel permite visualizar indicadores e gráficos, filtrar e consultar doações, acompanhar informações financeiras, registrar novas doações e, conforme o perfil de acesso, editar registros e administrar cadastros e usuários. Os dados operacionais são armazenados no Google Sheets, que funciona como fonte compartilhada para a aplicação. O arquivo Excel antigo não é utilizado pelo código.
+
+## Recursos principais
+
+- Visão geral das doações e gráficos de acompanhamento.
+- Área financeira para analisar os registros monetários.
+- Filtros para explorar os dados e uma tabela com os registros encontrados.
+- Cadastro de novas doações e edição de registros existentes.
+- Exclusão de doações restrita ao perfil Administrador.
+- Administração de logins e de cadastros de polos, tipos de doação e categorias.
+- Controle de acesso por usuário e senha.
+
+## Tecnologias
+
+| Tecnologia | Uso no projeto |
+| --- | --- |
+| Python | Linguagem da aplicação e implementação da lógica de negócio. |
+| Streamlit | Interface web, páginas, formulários, filtros e componentes interativos. |
+| Pandas | Leitura, transformação, filtragem e organização dos dados tabulares. |
+| Plotly | Gráficos interativos do painel. |
+| Google Sheets API | Leitura e gravação das doações, contas e cadastros no Google Sheets. |
+| Google Auth | Autenticação da aplicação com a conta de serviço autorizada na planilha. |
+| `hashlib` e `hmac` | Derivação e verificação segura de hashes de senha e assinatura de sessão. |
+| `streamlit-cookies-controller` | Persistência do token de sessão no navegador. |
+
+## Perfis de acesso
+
+O painel possui dois perfis:
+
+- **Usuário**: pode acessar a área Operação, consultar os dados e gráficos, cadastrar doações e editar doações existentes.
+- **Administrador**: possui os recursos de Operação e, adicionalmente, pode excluir doações, acessar a área Admin, cadastrar e gerenciar logins e administrar os cadastros operacionais.
+
+As permissões são verificadas também na camada de armazenamento, não apenas pela exibição ou ocultação de elementos na interface.
+
+## Autenticação e proteção de senhas
+
+As senhas não são gravadas em texto puro nem armazenadas como criptografia reversível. O sistema gera um **hash com salt aleatório**, usando PBKDF2-HMAC-SHA256 com 600.000 iterações. No login, a senha fornecida é derivada novamente e comparada com o hash guardado na aba `Logins`. Assim, o sistema pode verificar a senha sem armazenar seu valor original.
+
+Os tokens de sessão são assinados com HMAC-SHA256 e expiram após 10 minutos. Configure `ABOA_SESSION_SECRET` com pelo menos 32 bytes para manter a chave de assinatura segura e estável entre reinicializações ou instâncias do serviço.
+
+> A aba `Logins` contém hashes de senha. Embora não revelem diretamente as senhas, esses hashes e a planilha devem ser tratados como informação sensível. Restrinja o acesso à planilha e nunca compartilhe a chave JSON da conta de serviço ou a chave de sessão.
 
 ## Estrutura do projeto
 
@@ -54,16 +96,16 @@ Restrinja o compartilhamento da planilha: a aba `Logins` guarda hashes de senha,
 
 ## Contas de acesso
 
-Há dois perfis: **Usuário** acessa o painel e registra doações; **Administrador** também pode cadastrar novos logins. A aba `Logins` contém `Usuário`, `Senha` (hash) e `Permissão`. Senhas têm de 8 a 128 caracteres. A sessão assinada permanece por 10 minutos, inclusive após atualizar a página; **Sair** encerra a sessão imediatamente. Configure `ABOA_SESSION_SECRET` com pelo menos 32 bytes para manter sessões válidas após reiniciar o servidor ou em múltiplas instâncias.
+A aba `Logins` contém `Usuário`, `Senha` (hash) e `Permissão`. Senhas devem ter de 8 a 128 caracteres. **Sair** encerra a sessão imediatamente.
 
-Após entrar, a navegação lateral mostra **Operação** e, somente para administradores, **Admin**. Operação reúne visão geral, acompanhamento financeiro, tabela de doações e cadastro de novas doações. Na tabela de doações, **Avançado** permite editar registros; a exclusão é exibida somente para administradores. Admin permite gerenciar logins e cadastros.
+Após entrar, a navegação lateral mostra **Operação** e, somente para Administradores, **Admin**. Operação reúne visão geral, acompanhamento financeiro, tabela de doações e cadastro de novas doações. Na tabela, **Avançado** permite editar registros; somente Administradores podem excluí-los. A área Admin permite gerenciar logins e cadastros operacionais.
 
 Para criar o primeiro administrador, defina `ABOA_ADMIN_USERNAME` e `ABOA_ADMIN_PASSWORD` no ambiente. A senha deve ter pelo menos 8 caracteres; ela é armazenada como hash. A conta é criada uma única vez.
 
 No PowerShell, depois de configurar a credencial Google:
 
 ```powershell
-$env:ABOA_ADMIN_USERNAME = "kaua.pereira"
+$env:ABOA_ADMIN_USERNAME = "ana.luiza"
 $secure = Read-Host "Senha admin (mínimo 8 caracteres)" -AsSecureString
 $env:ABOA_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
 python -m streamlit run app.py
