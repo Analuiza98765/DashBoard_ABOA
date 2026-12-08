@@ -7,6 +7,7 @@ from storage import (
     USER_ROLE,
     add_catalog_item,
     create_account,
+    delete_account,
     delete_catalog_item,
     list_accounts,
     list_catalog_items,
@@ -37,7 +38,7 @@ def render_admin_page(
         st.dataframe(accounts_frame, width="stretch", hide_index=True)
 
         account_names = accounts_frame["Usuário"].tolist()
-        create_column, change_column = st.columns(2)
+        create_column, change_column, delete_column = st.columns(3)
 
         with create_column:
             with st.container(border=True):
@@ -124,6 +125,57 @@ def render_admin_page(
                         "Senha de '{}' alterada.".format(target_username)
                     )
                     st.rerun()
+
+        with delete_column:
+            with st.container(border=True):
+                st.subheader("Excluir usuário")
+                deletable_account_names = [
+                    username
+                    for username in account_names
+                    if username != authenticated_username
+                ]
+                if deletable_account_names:
+                    with st.form("delete_account_form"):
+                        account_to_delete = st.selectbox(
+                            "Usuário para excluir",
+                            deletable_account_names,
+                            key="delete_account_target",
+                        )
+                        confirm_delete_account = st.checkbox(
+                            "Confirmo a exclusão deste usuário"
+                        )
+                        delete_account_submitted = st.form_submit_button(
+                            "Excluir usuário", type="secondary"
+                        )
+                    if delete_account_submitted:
+                        if not confirm_delete_account:
+                            st.error("Confirme a exclusão antes de continuar.")
+                        else:
+                            try:
+                                deleted_username = delete_account(
+                                    account_to_delete,
+                                    actor_role=authenticated_role,
+                                    actor_username=authenticated_username,
+                                )
+                            except (
+                                PermissionError,
+                                ValueError,
+                                OSError,
+                            ) as error:
+                                st.error(
+                                    "Não foi possível excluir o usuário: {}".format(
+                                        error
+                                    )
+                                )
+                            else:
+                                st.session_state["admin_notice"] = (
+                                    "Usuário '{}' excluído.".format(
+                                        deleted_username
+                                    )
+                                )
+                                st.rerun()
+                else:
+                    st.caption("Não há outros usuários para excluir.")
 
     with catalogs_tab:
         st.subheader("Cadastros operacionais")

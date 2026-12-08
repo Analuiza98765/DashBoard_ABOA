@@ -36,6 +36,7 @@ from storage import (
     add_catalog_item,
     append_donation,
     create_account,
+    delete_account,
     delete_catalog_item,
     delete_donation,
     ensure_catalogs,
@@ -333,6 +334,41 @@ class AuthenticationAndStorageTests(unittest.TestCase):
             )
         )
         self.assertEqual(len(self.memory.sheets[LOGIN_SHEET_NAME]), 3)
+
+    def test_account_deletion_requires_admin_and_preserves_a_valid_admin(self):
+        create_account(
+            "admin.um",
+            hash_password("Admin-Password-2026"),
+            ADMIN_ROLE,
+            bootstrap=True,
+        )
+        create_account(
+            "admin.dois",
+            hash_password("Second-Admin-2026"),
+            ADMIN_ROLE,
+            actor_role=ADMIN_ROLE,
+        )
+        create_account(
+            "usuario.teste",
+            hash_password("User-Password-2026"),
+            USER_ROLE,
+            actor_role=ADMIN_ROLE,
+        )
+
+        with self.assertRaises(PermissionError):
+            delete_account("usuario.teste", USER_ROLE, "usuario.teste")
+        with self.assertRaisesRegex(ValueError, "próprio usuário"):
+            delete_account("admin.um", ADMIN_ROLE, "admin.um")
+
+        self.assertEqual(
+            delete_account("usuario.teste", ADMIN_ROLE, "admin.um"),
+            "usuario.teste",
+        )
+        self.assertIsNone(get_account_for_auth("usuario.teste"))
+
+        delete_account("admin.dois", ADMIN_ROLE, "admin.um")
+        with self.assertRaisesRegex(ValueError, "último administrador"):
+            delete_account("admin.um", ADMIN_ROLE, "admin.dois")
 
     def test_catalog_items_require_administrator(self):
         created_item = add_catalog_item("poles", "Polo Oeste", ADMIN_ROLE)

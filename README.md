@@ -98,7 +98,7 @@ Restrinja o compartilhamento da planilha: a aba `Logins` guarda hashes de senha,
 
 A aba `Logins` contém `Usuário`, `Senha` (hash) e `Permissão`. Senhas devem ter de 8 a 128 caracteres. **Sair** encerra a sessão imediatamente.
 
-Após entrar, a navegação lateral mostra **Operação** e, somente para Administradores, **Admin**. Operação reúne visão geral, acompanhamento financeiro, tabela de doações e cadastro de novas doações. Na tabela, **Avançado** permite editar registros; somente Administradores podem excluí-los. A área Admin permite gerenciar logins e cadastros operacionais.
+Após entrar, a navegação lateral mostra **Operação** e, somente para Administradores, **Admin**. Operação reúne visão geral, acompanhamento financeiro, tabela de doações e cadastro de novas doações. Na tabela, **Avançado** permite editar registros; somente Administradores podem excluí-los. A área Admin permite cadastrar logins, alterar senhas e excluir outros usuários, desde que reste ao menos um administrador, além de gerenciar cadastros operacionais.
 
 Para criar o primeiro administrador, defina `ABOA_ADMIN_USERNAME` e `ABOA_ADMIN_PASSWORD` no ambiente. A senha deve ter pelo menos 8 caracteres; ela é armazenada como hash. A conta é criada uma única vez.
 

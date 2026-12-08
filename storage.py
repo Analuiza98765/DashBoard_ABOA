@@ -753,6 +753,45 @@ def set_account_password(username, password_hash, actor_role):
     )
 
 
+def delete_account(username, actor_role, actor_username):
+    normalized_username = str(username).strip().lower()
+    normalized_actor = str(actor_username).strip().lower()
+    if actor_role != ADMIN_ROLE:
+        raise PermissionError("Somente um administrador pode excluir logins.")
+    if not normalized_username:
+        raise ValueError("Informe o usuário que deseja excluir.")
+    if normalized_username == normalized_actor:
+        raise ValueError("Não é possível excluir o próprio usuário.")
+
+    service = _google_service()
+    rows = _read_sheet(service, LOGIN_SHEET_NAME)
+    accounts, _ = _account_rows(rows)
+    account = next(
+        (
+            account
+            for account in accounts
+            if account["Usuário"] == normalized_username
+        ),
+        None,
+    )
+    if account is None:
+        raise ValueError(
+            "O usuário '{}' não foi encontrado.".format(normalized_username)
+        )
+    if account["Permissão"] == ADMIN_ROLE and sum(
+        entry["Permissão"] == ADMIN_ROLE for entry in accounts
+    ) <= 1:
+        raise ValueError("Não é possível excluir o último administrador.")
+
+    row_index = next(
+        index + 2
+        for index, row in enumerate(rows[1:])
+        if row and str(row[0]).strip().lower() == normalized_username
+    )
+    _delete_row(service, LOGIN_SHEET_NAME, row_index)
+    return normalized_username
+
+
 def _donation_storage_values(service, donation, donation_id):
     foreign_keys = {}
     for display_column, catalog_key in DONATION_CATALOG_FIELDS.items():
